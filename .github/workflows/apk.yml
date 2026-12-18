@@ -13,15 +13,15 @@ jobs:
       FOREVER_KEY_ALIAS: ${{ secrets.FOREVER_KEY_ALIAS }}
       FOREVER_KEY_PASSWORD: ${{ secrets.FOREVER_KEY_PASSWORD }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: '8.13' }
 
       # APK de depuración: se puede instalar sin ninguna clave del repositorio.
       - run: gradle :app:assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: forever-widget-debug
           path: app/build/outputs/apk/debug/app-debug.apk
@@ -38,7 +38,7 @@ jobs:
         run: gradle :app:bundleRelease --no-daemon
       - name: Subir AAB
         if: github.ref == 'refs/heads/main' && env.FOREVER_KEYSTORE_B64 != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: forever-widget-aab
           path: app/build/outputs/bundle/release/app-release.aab
