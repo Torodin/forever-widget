@@ -1,0 +1,57 @@
+name: Release
+# Se lanza al subir una etiqueta de versión, por ejemplo: git tag v1.3.1 && git push origin v1.3.1
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      FOREVER_KEYSTORE_B64: ${{ secrets.FOREVER_KEYSTORE_B64 }}
+      FOREVER_STORE_PASSWORD: ${{ secrets.FOREVER_STORE_PASSWORD }}
+      FOREVER_KEY_ALIAS: ${{ secrets.FOREVER_KEY_ALIAS }}
+      FOREVER_KEY_PASSWORD: ${{ secrets.FOREVER_KEY_PASSWORD }}
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v6
+        with: { gradle-version: '8.13' }
+
+      - name: Comprobar que hay clave de firma
+        run: |
+          if [ -z "$FOREVER_KEYSTORE_B64" ]; then
+            echo "Faltan los secretos de firma (FOREVER_*)." >&2
+            exit 1
+          fi
+      - name: Preparar clave de subida
+        run: |
+          echo "$FOREVER_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/forever-upload.p12"
+          echo "FOREVER_KEYSTORE=$RUNNER_TEMP/forever-upload.p12" >> "$GITHUB_ENV"
+      - name: Compilar APK y AAB firmados
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
+      - name: Reunir archivos y comprobar la firma
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/forever-widget-${TAG#v}.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/forever-widget-${TAG#v}.aab"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "dist/forever-widget-${TAG#v}.apk" | grep -E "Verifies|SHA-256"
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+      - name: Crear la release
+        run: |
+          gh release create "$TAG" dist/* --title "Forever Widget ${TAG#v}" --notes-file - <<NOTES
+          Versión ${TAG#v}. Compilada y firmada por GitHub Actions.
+
+          - **APK**: para instalar directamente en el móvil (Android 8 o superior).
+          - **AAB**: paquete para subir a Google Play; no se instala en un móvil.
+          - **SHA256SUMS.txt**: sumas de comprobación de los archivos.
+
+          La APK va firmada con la clave de subida del proyecto. Si tenías instalada una
+          versión firmada con otra clave (por ejemplo, una de las primeras), Android pedirá
+          desinstalarla antes. Sin probar en un móvil real.
+          NOTES
