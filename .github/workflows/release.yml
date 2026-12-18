@@ -1,6 +1,12 @@
 name: Release
-# Se lanza al subir una etiqueta de versión, por ejemplo: git tag v1.3.1 && git push origin v1.3.1
+# Se lanza a mano (Actions > Release > Run workflow, escribiendo la versión, por ejemplo 1.3.1)
+# o al subir una etiqueta de versión (git tag v1.3.1 && git push origin v1.3.1).
 on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión sin la v (por ejemplo 1.3.1). Se crea la etiqueta v<versión> sobre la rama elegida.'
+        required: true
   push:
     tags: ['v*']
 permissions:
@@ -13,7 +19,7 @@ jobs:
       FOREVER_STORE_PASSWORD: ${{ secrets.FOREVER_STORE_PASSWORD }}
       FOREVER_KEY_ALIAS: ${{ secrets.FOREVER_KEY_ALIAS }}
       FOREVER_KEY_PASSWORD: ${{ secrets.FOREVER_KEY_PASSWORD }}
-      TAG: ${{ github.ref_name }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', github.event.inputs.version) || github.ref_name }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v7
@@ -44,7 +50,7 @@ jobs:
           (cd dist && sha256sum * > SHA256SUMS.txt)
       - name: Crear la release
         run: |
-          gh release create "$TAG" dist/* --title "Forever Widget ${TAG#v}" --notes-file - <<NOTES
+          gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Forever Widget ${TAG#v}" --notes-file - <<NOTES
           Versión ${TAG#v}. Compilada y firmada por GitHub Actions.
 
           - **APK**: para instalar directamente en el móvil (Android 8 o superior).
