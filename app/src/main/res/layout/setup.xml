@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:fontFamily="serif"
+            android:text="Tu personaje"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp" />
+
+        <ImageView
+            android:id="@+id/preview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:adjustViewBounds="true"
+            android:layout_marginBottom="20dp"
+            android:contentDescription="Vista previa del widget"
+            android:visibility="gone" />
+
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:labelFor="@+id/name" android:text="Nombre" />
+        <EditText android:id="@id/name"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:inputType="textCapWords|textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/surname" android:text="Apellido" />
+        <EditText android:id="@id/surname"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:inputType="textCapWords|textNoSuggestions" android:singleLine="true" />
+
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Región" />
+        <RadioGroup android:id="@+id/region"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/eu" android:layout_width="wrap_content"
+                android:layout_height="48dp" android:layout_marginEnd="24dp" android:text="Europa" />
+            <RadioButton android:id="@+id/us" android:layout_width="wrap_content"
+                android:layout_height="48dp" android:text="América" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:text="Acceso a la API de Blizzard"
+            android:textColor="#FFFFFF" android:textSize="18sp" />
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:layout_marginBottom="8dp"
+            android:autoLink="web" android:textColorLink="@color/accent"
+            android:text="Crea un cliente en https://develop.battle.net/access/clients y copia aquí sus dos claves. Solo se guardan en este móvil." />
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:labelFor="@+id/client_id" android:text="Client ID" />
+        <EditText android:id="@id/client_id"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:inputType="textVisiblePassword" android:singleLine="true" />
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:labelFor="@+id/client_secret" android:text="Client Secret" />
+        <EditText android:id="@id/client_secret"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="48dp" android:inputType="textPassword" android:singleLine="true" />
+
+        <TextView android:id="@+id/status"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:accessibilityLiveRegion="polite"
+            android:textColor="#FFFFFF" android:textSize="15sp" android:visibility="gone" />
+        <Button android:id="@+id/save"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp" android:backgroundTint="@color/accent"
+            android:textAllCaps="false" android:textColor="@color/ground" android:textSize="16sp" />
+        <TextView style="@style/Label"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Datos e imágenes: Blizzard Entertainment. App personal, sin relación con Blizzard." />
+    </LinearLayout>
+</ScrollView>

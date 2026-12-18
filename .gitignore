@@ -33,3 +33,15 @@ google-services.json
 
 # Android Profiling
 *.hprof
+
+# Claves y secretos: nunca en el repositorio
+*.p12
+*.pfx
+*.pem
+*.key
+keystore/
+.env
+.env.*
+.dev.vars
+.wrangler/
+node_modules/

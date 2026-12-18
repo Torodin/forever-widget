@@ -1,0 +1,41 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'dev.diegogl.foreverwidget'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'dev.diegogl.foreverwidget'
+        minSdk 26
+        targetSdk 34
+        // En GitHub Actions sube solo, para que cada APK actualice a la anterior.
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger() + 100)
+        versionName '1.3'
+    }
+
+    // La clave de firma NO está en el repositorio. Para firmar con tu clave, define
+    // estas variables de entorno (en local o como secretos del repositorio):
+    //   FOREVER_KEYSTORE (ruta al .p12/.jks), FOREVER_STORE_PASSWORD,
+    //   FOREVER_KEY_ALIAS, FOREVER_KEY_PASSWORD.
+    // Sin ellas, "debug" usa la clave de depuración de Android y "release" queda sin firmar.
+    def ksPath = System.getenv('FOREVER_KEYSTORE')
+    if (ksPath) {
+        signingConfigs {
+            personal {
+                storeFile file(ksPath)
+                storePassword System.getenv('FOREVER_STORE_PASSWORD')
+                keyAlias System.getenv('FOREVER_KEY_ALIAS')
+                keyPassword System.getenv('FOREVER_KEY_PASSWORD')
+            }
+        }
+        buildTypes {
+            release { signingConfig signingConfigs.personal }
+            debug { signingConfig signingConfigs.personal }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+    lint { abortOnError false; checkReleaseBuilds false }
+}
