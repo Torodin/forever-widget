@@ -1,0 +1,35 @@
+name = "forever-widget"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Los secretos NO van aquí. Se guardan con:
+#   wrangler secret put BLIZZARD_CLIENT_ID
+#   wrangler secret put BLIZZARD_CLIENT_SECRET
+#   wrangler secret put JWT_SECRET
+# (el workflow de GitHub Actions los sube desde los secretos del repositorio)
+
+[vars]
+JWT_TTL_DAYS = "30"
+CHARACTER_PER_HOUR = "3"
+CHARACTER_PER_DAY = "30"
+
+[[durable_objects.bindings]]
+name = "INSTALLS"
+class_name = "InstallLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["InstallLimiter"]
+
+# Rate Limiting binding (por IP). Si tu plan no lo admite, quita estas dos secciones:
+# el Worker funciona igual, solo sin este límite.
+[[ratelimits]]
+name = "SESSION_LIMIT"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+[[ratelimits]]
+name = "API_LIMIT"
+namespace_id = "1002"
+simple = { limit = 30, period = 60 }
